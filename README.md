@@ -49,3 +49,15 @@ python verify.py
 ```
 
 18 cuantiles t/Z cotejados con SciPy (error máximo observado < 3×10⁻⁹). Comprobados en navegador los presets, tamaños desiguales, confianza sin remuestreo, planificación, revelado, 100 repeticiones, reinicio de historial, censo completo y validación de tamaños.
+
+## Lotes acumulativos y convergencia
+
+Los botones **+100**, **+1.000** y **+10.000 simulaciones** añaden nuevos estudios al historial. Cada estudio extrae dos muestras independientes sin reemplazo y calcula un nuevo intervalo. El lote se ejecuta por bloques para mantener la página utilizable; se puede detener conservando las simulaciones terminadas.
+
+El panel muestra éxitos/total, cobertura experimental, diferencia respecto a la confianza elegida y su curva acumulada. También compara el promedio de las medias muestrales A y B y de sus diferencias con los tres parámetros poblacionales reales. Las estadísticas usan todo el historial; las curvas dibujan unos 400 puntos representativos y la vista de intervalos muestra los últimos 60. Se puede descargar el historial completo en CSV.
+
+Aumentar repeticiones estabiliza los promedios y la proporción de éxitos; no reduce la dispersión entre muestras individuales ni el margen de sus intervalos. Cambiar tamaños, confianza, método o población detiene el lote y reinicia el historial. Un censo completo tiene error de muestreo cero y cobertura 100 %.
+
+Las tarjetas separan nombre, notación, valor, tamaño y desviación en líneas claras. La notación de medias y diferencia usa MathML nativo, sin bibliotecas de red.
+
+Verificación de esta ampliación: lotes acumulados de 100 + 1.000; lote de 10.000 completado; cancelación; reinicio durante ejecución; medias y éxitos calculados sobre todo el historial; censo completo; gráficos y vistas móviles sin desbordamiento horizontal.
