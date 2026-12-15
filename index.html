@@ -1,36 +1,483 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dos medias · Laboratorio de Olga</title><link rel="stylesheet" href="styles.css?v=2"><script defer src="stats.js"></script><script defer src="app.js?v=2"></script></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diferencia de Medias · Estrés Laboral (Presencial vs Híbrido)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="script.js"></script>
+</head>
 <body>
-<header><div class="wrap"><div class="eyebrow">LABORATORIO DE ESTADÍSTICA <span>OLGA · 12 DIC 2026</span></div><h1>Dos grupos.<br>¿Cuánta diferencia?</h1><p>Estima la diferencia de medias con intervalos de confianza.<br>Una población simulada de <b>40.000 personas</b>. Dos muestras para aprender.</p><div class="tags"><span>ESTRÉS LABORAL · 0–100 PUNTOS</span><span>MUESTRAS INDEPENDIENTES</span><span>ESTIMACIÓN POR INTERVALOS</span></div></div></header>
-<main class="wrap">
-<div class="context"><b>El estudio</b><p>Una organización quiere estimar cuánto difiere el estrés medio entre el <strong class="a">grupo A: trabajo presencial</strong> y el <strong class="b">grupo B: trabajo híbrido</strong>. Hay 20.000 personas en cada grupo. Seleccionamos al azar dentro de cada uno, sin reemplazo. Son personas distintas, no medidas antes y después. El estudio describe diferencias; no demuestra que la modalidad cause el estrés.</p><div class="target">Nuestro objetivo <strong>Δ = μ<sub>A</sub> − μ<sub>B</sub></strong><span>La diferencia se expresa en puntos de estrés.</span></div></div>
-<nav aria-label="Secciones del laboratorio"><button class="active" data-tab="laboratorio">01 · Muestrear</button><button data-tab="calculo">02 · Entender el cálculo</button><button data-tab="tamano">03 · Tamaño ideal</button><button data-tab="cobertura">04 · Repetir y aprender</button><button data-tab="poblacion">05 · Ver la población</button></nav>
-<section id="laboratorio" class="view active">
-<div class="workspace"><aside class="panel controls"><div class="step">01 / DISEÑA TU MUESTRA</div><h2>Decide cómo observar</h2><label for="confidence">Nivel de confianza</label><div id="confidence" class="segmented"><button data-conf="90">90 %</button><button class="selected" data-conf="95">95 %</button><button data-conf="99">99 %</button></div><label for="method">Distribución de referencia</label><select id="method"><option value="welch">t de Student · Welch (σ desconocidas)</option><option value="z">Normal Z · σ poblacionales conocidas</option></select><p class="muted" id="methodhint"></p><label>Tamaños rápidos <span>por grupo</span></label><div class="presets"><button data-n="25">25 <small>&lt; 30</small></button><button data-n="30">30</button><button data-n="35">35 <small>&gt; 30</small></button><button data-n="ideal">Ideal ↗</button></div><div class="sampleinput"><label class="a" for="nA">n<sub>A</sub> · Presencial</label><input id="nA" type="number" min="2" max="20000" step="1" value="30"></div><input aria-label="Deslizar tamaño A" id="rangeA" type="range" min="2" max="500" value="30"><div class="sampleinput"><label class="b" for="nB">n<sub>B</sub> · Híbrido</label><input id="nB" type="number" min="2" max="20000" step="1" value="30"></div><input aria-label="Deslizar tamaño B" id="rangeB" type="range" min="2" max="500" value="30"><p class="muted">Desliza hasta 500 o escribe hasta 20.000. Los tamaños son por grupo; n total = n<sub>A</sub> + n<sub>B</sub>.</p><button class="primary" id="sample">Extraer dos nuevas muestras ↻</button><label>Generar muchas muestras</label><div class="batch-shortcuts"><button class="secondary" data-simulations="100">+100 simulaciones</button><button class="secondary" data-simulations="1000">+1.000 simulaciones</button></div><p class="muted">Cada simulación extrae una muestra de A y otra de B, y construye su intervalo. Los lotes se acumulan en «Repetir y aprender».</p><p class="muted">Al cambiar confianza se conserva la muestra. Al cambiar n se amplía o reduce la misma selección aleatoria.</p><div role="status" id="status"></div></aside>
-<div class="results"><div class="step">02 / OBSERVA LA ESTIMACIÓN</div><div class="cards"><article class="metric"><span class="a">Media muestral A</span><div class="metric-notation a"><math class="math-symbol" aria-label="media muestral A"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>A</mi></msub></math></div><strong id="meanA"></strong><small class="metric-details" id="detailA"></small></article><article class="metric"><span class="b">Media muestral B</span><div class="metric-notation b"><math class="math-symbol" aria-label="media muestral B"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>B</mi></msub></math></div><strong id="meanB"></strong><small class="metric-details" id="detailB"></small></article><article class="metric accent"><span>Diferencia estimada</span><div class="metric-notation"><math class="math-symbol" aria-label="diferencia estimada"><mover accent="true"><mi>Δ</mi><mo>^</mo></mover></math> = <math class="math-symbol" aria-label="media muestral A"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>A</mi></msub></math> − <math class="math-symbol" aria-label="media muestral B"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>B</mi></msub></math></div><strong id="difference"></strong><small><math class="math-symbol" aria-label="media muestral A"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>A</mi></msub></math> − <math class="math-symbol" aria-label="media muestral B"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>B</mi></msub></math> · puntos</small></article></div>
-<article class="panel interval"><div class="row"><h2>Un rango para la diferencia real</h2><span class="badge" id="iclabel"></span></div><div class="biginterval" id="interval"></div><div id="intervalplot"></div><div class="legend"><span>● Estimación muestral</span><span>┃ Cero: igualdad de medias</span><span id="truthlegend" hidden>┆ Diferencia real</span></div><p id="interpretation"></p><div class="mini-grid"><div><span>Error estándar</span><strong id="se"></strong></div><div><span>Valor crítico</span><strong id="critical"></strong></div><div><span>Margen de error · ±E</span><strong id="margin"></strong></div><div><span>Amplitud · 2E</span><strong id="width"></strong></div></div><button id="reveal" class="secondary">Revelar la diferencia poblacional</button><p id="truth" class="muted"></p></article>
-<article class="panel"><h2>Las personas seleccionadas</h2><p class="muted">Cada punto es una persona de la muestra. Eje horizontal: nivel de estrés. Se muestran hasta 150 personas por grupo.</p><div id="dots"></div><details><summary>Inspeccionar IDs y valores de las muestras</summary><div class="table-scroll" id="sampletable"></div><button id="samplecsv" class="secondary">Descargar ambas muestras · CSV</button></details></article></div></div>
-<article class="panel compare"><div class="step">03 / COMPARA</div><h2>Menos de 30, 30, más de 30… y el tamaño planificado</h2><p>La misma selección aleatoria alimenta los cuatro escenarios, con igual n en A y B. La variabilidad muestral puede hacer que una fila no siga exactamente la tendencia general de las otras.</p><div class="table-scroll" id="comparison"></div></article>
-</section>
-<section id="calculo" class="view"><div class="sectionhead"><span class="step">ENTENDER EL CÁLCULO</span><h2>Del dato al intervalo, paso a paso.</h2><p>Estos números corresponden a tu muestra actual. Se actualizan con cada control.</p></div><div class="two"><article class="panel"><h3>1. Estimador puntual</h3><div class="formula"><math class="math-symbol" aria-label="diferencia estimada"><mover accent="true"><mi>Δ</mi><mo>^</mo></mover></math> = <math class="math-symbol" aria-label="media muestral A"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>A</mi></msub></math> − <math class="math-symbol" aria-label="media muestral B"><msub><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mi>B</mi></msub></math></div><p id="calc1"></p><h3>2. Error estándar</h3><div class="formula" id="seformula"></div><p id="calc2"></p><p class="muted">La desviación estándar describe la dispersión entre personas. El error estándar describe cuánto cambia la diferencia de medias entre muestras.</p><h3>3. Distribución y valor crítico</h3><p id="calc3"></p><details><summary>Grados de libertad y corrección finita</summary><div class="formula">ν ≈ (v<sub>A</sub> + v<sub>B</sub>)² / [v<sub>A</sub>²/(n<sub>A</sub>−1) + v<sub>B</sub>²/(n<sub>B</sub>−1)]</div><p>En Welch usamos v<sub>g</sub> = (s<sub>g</sub>²/n<sub>g</sub>)(1−n<sub>g</sub>/N<sub>g</sub>). Es una aproximación con corrección por población finita. En Z usamos v<sub>g</sub> = (σ<sub>g</sub>²/n<sub>g</sub>)(N<sub>g</sub>−n<sub>g</sub>)/(N<sub>g</sub>−1), con σ² calculada sobre N personas. En ambos grupos N<sub>g</sub> = 20.000.</p><p>El factor reduce la incertidumbre porque muestreamos sin reemplazo. Si censamos ambos grupos, EE = 0 y conocemos Δ exactamente.</p></details><h3>4. Margen de error e intervalo</h3><div class="formula">E = crítico × EE<br>IC = <math class="math-symbol" aria-label="diferencia estimada"><mover accent="true"><mi>Δ</mi><mo>^</mo></mover></math> ± E = [<math class="math-symbol" aria-label="diferencia estimada"><mover accent="true"><mi>Δ</mi><mo>^</mo></mover></math> − E, <math class="math-symbol" aria-label="diferencia estimada"><mover accent="true"><mi>Δ</mi><mo>^</mo></mover></math> + E]</div><p id="calc4"></p></article><div><article class="panel"><h3>¿Por qué t? ¿Cuándo Z?</h3><p><b>σ desconocidas:</b> estimamos la dispersión con s<sub>A</sub> y s<sub>B</sub> y usamos <b>t de Welch</b>, sin exigir varianzas iguales. Es la opción habitual del laboratorio.</p><p><b>σ conocidas:</b> usamos <b>Z</b> y las desviaciones reales del censo simulado. Es un supuesto didáctico; conocerlas en un estudio real es poco frecuente.</p><p><b>30 no es una frontera automática.</b> Con σ desconocidas, t sigue siendo apropiada con n = 35, 100 o más. Sus valores críticos se acercan a Z a medida que aumentan los grados de libertad.</p><p>Para muestras pequeñas necesitamos poblaciones aproximadamente normales y sin valores extremos fuertes. Aquí se simulan formas aproximadamente normales, acotadas a 0–100. Para datos muy asimétricos, un n pequeño requiere otro enfoque.</p><p class="callout">Aquí usamos un <b>valor crítico para construir un intervalo</b>. No calculamos un estadístico de contraste, un p-valor ni una decisión de prueba de hipótesis.</p><p>La t combinada requiere justificar varianzas poblacionales iguales. Las muestras pareadas requieren trabajar con diferencias dentro de cada pareja. Ese no es el diseño de este estudio.</p></article><article class="panel"><h3>La confianza y las dos colas</h3><div id="bell"></div><p id="tails"></p><p>Más confianza exige un crítico mayor: con la misma muestra, el intervalo se ensancha. El error estándar no cambia al elegir 90 %, 95 % o 99 %.</p></article></div></div></section>
-<section id="tamano" class="view"><div class="sectionhead"><span class="step">PLANIFICAR ANTES DE MUESTREAR</span><h2>“Ideal” significa una precisión elegida.</h2><p>No existe un tamaño ideal único. Define el margen de error deseado para la diferencia, en puntos de estrés.</p></div><div class="two"><article class="panel"><label for="targetE">Margen objetivo · ± puntos</label><input type="number" id="targetE" value="3" min="0.1" max="30" step="0.1"><label for="planA">Desviación prevista A · piloto o estudio previo</label><input type="number" id="planA" value="12" min="0.1" max="50" step="0.1"><label for="planB">Desviación prevista B · piloto o estudio previo</label><input type="number" id="planB" value="15" min="0.1" max="50" step="0.1"><p class="muted">En t son supuestos de planificación, no parámetros revelados. En Z usamos las σ conocidas del censo y desactivamos estos dos campos.</p><div id="idealresult" class="idealresult"></div><button id="applyideal" class="primary">Usar este tamaño en los dos grupos</button><p id="idealexplain"></p></article><article class="panel"><h3>¿Cómo se obtiene?</h3><div class="formula">E(n) = crítico(n) × √[v<sub>A</sub>(n) + v<sub>B</sub>(n)]</div><p>Buscamos el menor entero n por grupo que cumpla E(n) ≤ margen objetivo, entre 2 y 20.000. La asignación es equilibrada: n<sub>A</sub> = n<sub>B</sub> = n.</p><p>Con t, el crítico se recalcula con los grados de libertad aproximados de Welch y las desviaciones previstas. Con Z, el crítico depende solo de la confianza. En ambos casos incluimos la corrección por población finita.</p><p>La precisión prevista es una aproximación de diseño, no una garantía sobre el margen de una muestra concreta. Si las desviaciones observadas son mayores que las previstas, el margen real puede superar el objetivo.</p><div id="sizeplot"></div><p class="callout">Para reducir aproximadamente a la mitad el margen, suele hacer falta multiplicar por cuatro el tamaño de cada muestra, cuando la fracción muestreada es pequeña.</p></article></div></section>
-<section id="cobertura" class="view">
-<div class="sectionhead"><span class="step">REPETIR PARA ENTENDER LA CONFIANZA</span><h2>Muchas muestras. Una misma población.</h2><p>Cada simulación extrae dos nuevas muestras y construye un intervalo. Los resultados se acumulan: 100 + 1.000 = 1.100 simulaciones.</p></div>
-<article class="panel">
-<div class="row batch-controls"><button id="repeat1" class="secondary" data-simulations="1">+1 simulación</button><button id="repeat100" class="primary" data-simulations="100">+100 simulaciones</button><button id="repeat1000" class="primary" data-simulations="1000">+1.000 simulaciones</button><button id="repeat10000" class="secondary" data-simulations="10000">+10.000 simulaciones</button><button id="stopsimulations" class="secondary" hidden>Detener</button><button id="resetcoverage" class="secondary">Reiniciar contador</button></div>
-<div class="simulation-progress"><progress id="batchprogress" value="0" max="100" hidden aria-label="Avance del lote de simulaciones"></progress><p id="batchstatus" role="status" aria-live="polite">Elige un lote para empezar.</p></div>
-<p id="configcoverage" class="muted"></p><div class="cards" id="coveragecards"></div>
-<div class="coverage-meter"><div class="coverage-track"><div id="observedbar"></div><div id="targettick"></div></div><p id="coveragedistance"></p></div>
-<h3>¿El porcentaje de éxito se acerca a la confianza?</h3><p class="muted">Éxito = el intervalo contiene la diferencia poblacional real. El porcentaje usa todas las simulaciones acumuladas.</p><div id="coverageconvergence"></div>
-<h3>¿Los promedios de las estimaciones se acercan a la población?</h3><p>Promediamos las medias obtenidas en todas las simulaciones, y las comparamos con las medias reales. Cada muestra individual sigue siendo aleatoria y puede alejarse del parámetro.</p><div class="table-scroll" id="convergencetable"></div><div id="meanconvergence"></div><p id="samplingdispersion" class="muted"></p>
-<p class="callout">Más repeticiones estabilizan los promedios y la proporción de aciertos. No reducen el margen de cada intervalo: para eso hay que aumentar n<sub>A</sub> y n<sub>B</sub>. La aproximación al nivel nominal depende de los supuestos del método y no tiene que ser exacta ni mejorar en cada paso.</p>
-<details open><summary>Ver los últimos 60 intervalos</summary><div id="coverageplot"></div><p class="legend">Verde: contiene Δ real. Coral: no contiene Δ real. Línea vertical: Δ real. Las estadísticas y curvas usan todo el historial, aunque aquí solo veas los últimos 60 intervalos.</p></details>
-<p>Un 95 % de confianza significa que, al repetir muchas veces este procedimiento bajo sus supuestos, aproximadamente el 95 % de los intervalos contendrían la diferencia real. No tienen que acertar exactamente 95 de cada 100.</p><p>Una vez calculado un intervalo, el parámetro es fijo: el intervalo lo contiene o no. No afirmamos que el parámetro tenga un 95 % de probabilidad de estar en ese intervalo.</p><p class="muted">Si un intervalo no captura Δ, es un fallo de cobertura. Cambiar n, método, confianza o población detiene el lote y reinicia el historial para no mezclar configuraciones. Con un censo completo de ambos grupos, conocemos Δ y la cobertura es 100 %.</p>
-<button id="simulationcsv" class="secondary">Descargar todas las simulaciones · CSV</button>
-</article></section>
-<section id="poblacion" class="view"><div class="sectionhead"><span class="step">EL CENSO DEL LABORATORIO</span><h2>40.000 personas, una realidad fija.</h2><p>Datos ficticios generados en tu navegador. Los parámetros reales permanecen ocultos hasta que decidas revelarlos.</p></div><article class="panel"><div class="row"><button class="primary" id="revealpop">Revelar parámetros y distribución</button><button class="secondary" id="newpopulation">Generar otra población</button><button class="secondary" id="populationcsv">Descargar censo · CSV</button></div><p class="muted">Descargar el censo permite calcular los parámetros reales por tu cuenta. Una población nueva borra muestras e historial.</p><div id="populationdetail"></div><label for="personId">Buscar una persona por ID (1 a 40.000)</label><div class="row"><input id="personId" type="number" min="1" max="40000" value="1"><button id="findperson" class="secondary">Consultar persona</button></div><p id="personresult"></p></article></section>
-<footer>Laboratorio de Olga · Diferencia de medias independientes · Funciona sin conexión y sin enviar datos.<br><a href="https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/diffmean.htm" target="_blank" rel="noopener">Referencia: NIST · intervalos para la diferencia de medias</a></footer>
-</main></body></html>
+  <div class="container">
+    <!-- ENCABEZADO COMPACTO Y CONSISTENTE -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="brand-badge">
+          <span class="live-dot"></span>
+          <span>Psicología · Estrés Laboral (0–100) · Muestras Independientes</span>
+        </div>
+        <div class="census-pill">Población: <strong>N<sub>A</sub> = 20 000</strong> Presencial · <strong>N<sub>B</sub> = 20 000</strong> Híbrido</div>
+      </div>
 
+      <h1>Intervalo de Confianza para la Diferencia de Medias (\(\mu_A - \mu_B\))</h1>
+      <p class="subtitle">
+        Comparamos el nivel medio de estrés entre <strong>Grupo A (Presencial)</strong> y <strong>Grupo B (Híbrido)</strong> mediante dos muestras aleatorias independientes sin reemplazo.
+      </p>
 
+      <nav class="tabs-nav" role="tablist" aria-label="Vistas del laboratorio">
+        <button class="tab-btn active" data-tab="sim" role="tab" aria-selected="true">
+          🎯 1. Simulador
+        </button>
+        <button class="tab-btn" data-tab="bell" role="tab" aria-selected="false">
+          🔔 2. Confianza y α/2
+        </button>
+        <button class="tab-btn" data-tab="zt" role="tab" aria-selected="false">
+          ⚖️ 3. ¿t de Welch o Z?
+        </button>
+        <button class="tab-btn" data-tab="size" role="tab" aria-selected="false">
+          📏 4. Tamaño Ideal (n)
+        </button>
+        <button class="tab-btn" data-tab="pop" role="tab" aria-selected="false">
+          🏢 5. Poblaciones (40 000)
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==========================================
+         VISTA 1: SIMULADOR DE MUESTRAS E INTERVALOS
+         ========================================== -->
+    <section id="view-sim" class="view active">
+      <!-- MARCADOR SUPERIOR -->
+      <div class="scoreboard" aria-live="polite">
+        <div class="score-card score-hits">
+          <div class="score-label">Aciertos (1 = Δ real dentro)</div>
+          <div class="score-main">
+            <strong id="kpi-ratio">0 / 0</strong>
+            <span class="score-tag" id="kpi-hits-detail">Sin muestras</span>
+          </div>
+        </div>
+
+        <div class="score-card score-coverage">
+          <div class="score-pct-top">
+            <div class="score-label">Cobertura empírica</div>
+            <span class="score-target" id="kpi-target-label">Confianza: 95 %</span>
+          </div>
+          <div class="score-main">
+            <strong id="kpi-pct">— %</strong>
+            <span class="score-error-pill" id="kpi-misses">Fuera (0): 0</span>
+          </div>
+          <div class="coverage-bar-track">
+            <div class="coverage-bar-fill" id="kpi-bar-fill" style="width: 0%;"></div>
+            <div class="coverage-target-tick" id="kpi-target-tick" style="left: 95%;" title="Nivel de confianza teórico"></div>
+          </div>
+        </div>
+
+        <div class="score-card score-param" id="delta-status-card">
+          <div class="score-label">Diferencia real (\(\Delta = \mu_A - \mu_B\))</div>
+          <div class="score-main">
+            <strong id="kpi-delta">🔒 Oculta</strong>
+            <span class="score-tag" id="kpi-delta-sub">Construye el IC primero</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE CONTROLES -->
+      <div class="control-bar">
+        <div class="control-row-left">
+          <div class="control-group">
+            <span class="ctrl-label">Confianza:</span>
+            <div class="pill-group" id="conf-pills">
+              <button type="button" class="pill-btn" data-conf="0.90">90 %</button>
+              <button type="button" class="pill-btn active" data-conf="0.95">95 %</button>
+              <button type="button" class="pill-btn" data-conf="0.99">99 %</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="ctrl-label">Método:</span>
+            <div class="pill-group" id="method-pills">
+              <button type="button" class="pill-btn active" data-method="welch">t Welch (σ desc.)</button>
+              <button type="button" class="pill-btn" data-method="z">Normal Z (σ con.)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="ctrl-label">\(n_A =\)</span>
+            <input type="number" id="input-nA" class="input-n-num" min="3" max="1000" step="1" value="30" aria-label="Tamaño muestra A">
+            <span class="ctrl-label">\(n_B =\)</span>
+            <input type="number" id="input-nB" class="input-n-num" min="3" max="1000" step="1" value="30" aria-label="Tamaño muestra B">
+            <div class="pill-group" id="n-quick-pills">
+              <button type="button" class="pill-btn" data-npill="25">25</button>
+              <button type="button" class="pill-btn active" data-npill="30">30</button>
+              <button type="button" class="pill-btn" data-npill="35">35</button>
+              <button type="button" class="pill-btn" id="pill-ideal-n" data-npill="158">158 (ideal)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-actions">
+          <button type="button" class="btn btn-step1" id="btn-draw">
+            🎲 1. Muestrear (30 y 30)
+          </button>
+          <button type="button" class="btn btn-step2" id="btn-verify" disabled>
+            🔍 2. Verificar Δ real
+          </button>
+          <button type="button" class="btn btn-fast" id="btn-quick-one" title="Extrae ambas muestras y verifica al instante">
+            ⚡ +1 Clic
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-quick-five" title="Simular 5 estudios">
+            +5
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-quick-twenty" title="Simular 20 estudios">
+            +20
+          </button>
+          <button type="button" class="btn btn-reset" id="btn-new-pop" title="Nuevas poblaciones con diferencia oculta">
+            🔄 Nueva población 🔒
+          </button>
+        </div>
+      </div>
+
+      <!-- TARJETA PRINCIPAL: INTERVALO ACTUAL -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="current-sample-title">Intervalo Actual para \(\mu_A - \mu_B\)</h2>
+            <p class="card-sub" id="current-sample-status">Extrae dos muestras independientes para estimar la diferencia media de estrés.</p>
+          </div>
+          <div class="header-tools">
+            <div id="zero-badge" class="zero-pill hidden"></div>
+            <div id="verdict-badge" class="verdict-badge hidden"></div>
+            <button type="button" class="chip-toggle" id="btn-scale-mode">
+              🔍 Zoom
+            </button>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="svg-current-ci" viewBox="0 0 860 215" role="img" aria-label="Intervalo de confianza actual para la diferencia de medias"></svg>
+        </div>
+
+        <!-- CONCLUSIÓN INTERPRETATIVA -->
+        <div class="conclusion-box" id="conclusion-box">
+          <span class="conclusion-icon">📋</span>
+          <div id="conclusion-text">
+            Aún no se han extraído muestras. Pulsa <strong>«1. Muestrear»</strong> para seleccionar empleados de ambos grupos y construir el intervalo de confianza para \(\mu_A - \mu_B\).
+          </div>
+        </div>
+
+        <!-- ESTADÍSTICOS CLAVE -->
+        <div class="mini-stats" id="sample-stats-strip">
+          <div class="mini-stat mini-stat-a">
+            <div class="mini-label">Presencial (\(\bar{x}_A / s_A\))</div>
+            <strong id="st-groupA">—</strong>
+          </div>
+          <div class="mini-stat mini-stat-b">
+            <div class="mini-label">Híbrido (\(\bar{x}_B / s_B\))</div>
+            <strong id="st-groupB">—</strong>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-label">Diferencia (\(\bar{x}_A - \bar{x}_B\))</div>
+            <strong id="st-diff">—</strong>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-label">Error est. (\(EE\))</div>
+            <strong id="st-se">—</strong>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-label">Crítico / Margen</div>
+            <strong id="st-crit-margin">—</strong>
+          </div>
+          <div class="mini-stat mini-stat-ci">
+            <div class="mini-label">Intervalo \([L_{\text{inf}}, L_{\text{sup}}]\)</div>
+            <strong id="st-ci">—</strong>
+          </div>
+        </div>
+
+        <!-- FÓRMULAS PASO A PASO CON KATEX -->
+        <details class="formula-drawer" open>
+          <summary>📐 Fórmulas y cálculo paso a paso</summary>
+          <div class="formula-content">
+            <div class="formula-grid">
+              <div class="formula-item">
+                <div class="formula-label">1. Error estándar (con corrección finita)</div>
+                <div class="formula-math" id="formula-se-math">\[EE = \sqrt{\frac{s_A^2}{n_A}\!\left(1-\frac{n_A}{N_A}\right) + \frac{s_B^2}{n_B}\!\left(1-\frac{n_B}{N_B}\right)}\]</div>
+              </div>
+              <div class="formula-item">
+                <div class="formula-label">2. Margen de error</div>
+                <div class="formula-math" id="formula-margin-math">\[E = t^*_{\nu;\,1-\alpha/2} \cdot EE\]</div>
+              </div>
+              <div class="formula-item">
+                <div class="formula-label">3. Intervalo de confianza</div>
+                <div class="formula-math">\[[\,(\bar{x}_A - \bar{x}_B) - E,\; (\bar{x}_A - \bar{x}_B) + E\,]\]</div>
+              </div>
+            </div>
+            <div class="formula-substituted" id="formula-substituted-text">
+              Extrae una muestra para ver la sustitución numérica exacta.
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- DOS COLUMNAS: HISTORIAL + PERSONAS SELECCIONADAS -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>Historial (1 = Dentro · 0 = Fuera)</h2>
+            <button type="button" class="chip-toggle" id="btn-clear-history">Limpiar</button>
+          </div>
+
+          <div class="svg-wrap history-svg-wrap" id="history-container">
+            <svg id="svg-history" viewBox="0 0 500 220" role="img" aria-label="Historial de intervalos de confianza"></svg>
+          </div>
+
+          <div class="legend-inline">
+            <span><i class="dot dot-hit"></i> <strong>1:</strong> contiene \(\Delta\) real</span>
+            <span><i class="dot dot-miss"></i> <strong>0:</strong> fuera (Error Tipo I)</span>
+            <span class="hint-click">💡 Haz clic en una fila para inspeccionarla</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="samples-title">Muestras Extraídas (A y B)</h2>
+            <span class="scale-pill" id="samples-pill">Estrés (0–100)</span>
+          </div>
+
+          <div class="dual-samples-wrap" id="dual-samples-wrap">
+            <div class="empty-state">Sin muestras extraídas aún</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 2: CAMPANA INTERACTIVA (CONFIANZA Y α/2)
+         ========================================== -->
+    <section id="view-bell" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Distribución de Referencia: Confianza \((1 - \alpha)\) y Colas \((\alpha/2)\)</h2>
+            <p class="card-sub">Visualiza el área acumulada izquierda (Walpole \(1 - \alpha/2\)) o las dos colas \(\alpha/2\).</p>
+          </div>
+        </div>
+
+        <div class="bell-controls">
+          <div class="control-group">
+            <span class="ctrl-label">Confianza \((1 - \alpha)\):</span>
+            <div class="pill-group" id="bell-conf-pills">
+              <button type="button" class="pill-btn" data-bconf="0.80">80 %</button>
+              <button type="button" class="pill-btn" data-bconf="0.90">90 %</button>
+              <button type="button" class="pill-btn active" data-bconf="0.95">95 %</button>
+              <button type="button" class="pill-btn" data-bconf="0.98">98 %</button>
+              <button type="button" class="pill-btn" data-bconf="0.99">99 %</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="ctrl-label">Lectura de tabla:</span>
+            <div class="pill-group" id="bell-focus-pills">
+              <button type="button" class="pill-btn active" data-bfocus="cum">Cola izq. (\(1 - \alpha/2\))</button>
+              <button type="button" class="pill-btn" data-bfocus="both">2 colas (\(\alpha/2\))</button>
+              <button type="button" class="pill-btn" data-bfocus="upper">Cola derecha (\(\alpha/2\))</button>
+            </div>
+          </div>
+
+          <label class="check-pill">
+            <input type="checkbox" id="chk-show-sample-t" checked>
+            <span>📍 Ubicar muestra actual</span>
+          </label>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="svg-bell" viewBox="0 0 860 340" role="img" aria-label="Campana con confianza y alfa medios"></svg>
+        </div>
+
+        <div class="visual-cards-3">
+          <div class="vcard vcard-green">
+            <div class="vcard-badge">Centro</div>
+            <h3 id="vc-conf-title">1 − α = 95 %</h3>
+            <p>Zona donde el intervalo captura la diferencia real \(\Delta\)</p>
+          </div>
+
+          <div class="vcard vcard-red">
+            <div class="vcard-badge">2 Colas</div>
+            <h3 id="vc-alpha-title">α = 5 % → 2,5 % + 2,5 %</h3>
+            <p>Riesgo repartido simétricamente en ambos extremos</p>
+          </div>
+
+          <div class="vcard vcard-purple">
+            <div class="vcard-badge">Valor crítico</div>
+            <h3 id="vc-crit-title">t* = ± 2,002</h3>
+            <p id="vc-crit-desc">gl Welch · acumulada 1 − α/2 = 0,9750</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 3: ¿t DE WELCH O NORMAL Z?
+         ========================================== -->
+    <section id="view-zt" class="view">
+      <div class="two-col zt-layout">
+        <div class="card">
+          <div class="card-header">
+            <h2>1. ¿Cuándo usar \(t\) de Welch y cuándo \(Z\)?</h2>
+          </div>
+
+          <div class="compare-stack">
+            <div class="compare-box active-box">
+              <div class="compare-head">
+                <span class="symbol-badge badge-t">t</span>
+                <div>
+                  <strong>\(t\) de Welch (\(\sigma_A, \sigma_B\) desconocidas)</strong>
+                  <small>Uso real en investigación · sin asumir varianzas iguales</small>
+                </div>
+              </div>
+              <p>
+                Como no conocemos \(\sigma_A\) ni \(\sigma_B\), las estimamos con \(s_A\) y \(s_B\). Usamos <strong>\(t\) de Welch</strong> con grados de libertad aproximados \(\nu\). <strong>Tener \(n \ge 30\) no obliga a cambiar a \(Z\)</strong>; simplemente \(t\) se parece cada vez más a \(Z\).
+              </p>
+            </div>
+
+            <div class="compare-box">
+              <div class="compare-head">
+                <span class="symbol-badge badge-z">Z</span>
+                <div>
+                  <strong>Normal \(Z\) (\(\sigma_A, \sigma_B\) conocidas)</strong>
+                  <small>Supuesto didáctico · tabla de Walpole</small>
+                </div>
+              </div>
+              <p>
+                Solo cuando las desviaciones poblacionales \(\sigma_A\) y \(\sigma_B\) son conocidas de antemano se utiliza la Normal estándar \(Z\) (sin grados de libertad).
+              </p>
+            </div>
+
+            <div class="rule-callout">
+              <strong>Interpretación del cero (\(0\)):</strong>
+              Si el \(0\) está dentro del intervalo \([L_{\text{inf}}, L_{\text{sup}}]\), no hay evidencia suficiente para afirmar que \(\mu_A \ne \mu_B\). Si todo el intervalo es positivo, \(\mu_A > \mu_B\); si todo es negativo, \(\mu_B > \mu_A\).
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>2. Curva \(t\) de Welch vs Normal \(Z\) (95 %)</h2>
+          </div>
+
+          <div class="slider-panel">
+            <div class="slider-top">
+              <label for="slider-df-n"><strong id="zt-n-label">n = 30 por grupo (gl ≈ 58)</strong></label>
+              <div class="quick-n-chips">
+                <button type="button" class="chip-n" data-qn="6">n = 6</button>
+                <button type="button" class="chip-n" data-qn="15">n = 15</button>
+                <button type="button" class="chip-n active" data-qn="30">n = 30</button>
+                <button type="button" class="chip-n" data-qn="100">n = 100</button>
+              </div>
+            </div>
+            <input type="range" id="slider-df-n" min="4" max="150" step="1" value="30">
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="svg-zt-compare" viewBox="0 0 560 255" role="img" aria-label="Comparación entre curva Normal Z y curva t de Welch"></svg>
+          </div>
+
+          <div class="zt-compare-pills">
+            <div class="zt-pill zt-pill-z">
+              <div class="zt-pill-label">Normal \(Z^*\)</div>
+              <strong id="cmp-z-val">± 1,960</strong>
+            </div>
+            <div class="zt-pill zt-pill-t">
+              <div class="zt-pill-label" id="cmp-t-label">Welch \(t^*\)</div>
+              <strong id="cmp-t-val">± 2,002</strong>
+            </div>
+            <div class="zt-pill zt-pill-diff">
+              <div class="zt-pill-label">Diferencia</div>
+              <strong id="cmp-diff-val">+ 2,1 %</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 4: TAMAÑO MUESTRAL IDEAL (POR GRUPO)
+         ========================================== -->
+    <section id="view-size" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Tamaño Muestral Ideal (\(n\) por grupo)</h2>
+            <p class="card-sub">Calcula cuántas personas se necesitan en <strong>cada grupo</strong> (\(n_A = n_B = n\)) para lograr un margen máximo \(\pm E\).</p>
+          </div>
+          <div class="header-tools">
+            <button type="button" class="chip-toggle" id="btn-use-sample-s">📥 Usar \(s_A, s_B\) actuales</button>
+            <button type="button" class="btn btn-fast" id="btn-apply-ideal-n">🎯 Simular con n = 158 por grupo</button>
+          </div>
+        </div>
+
+        <div class="size-controls">
+          <div class="size-field">
+            <div class="mini-label">Confianza \((1 - \alpha)\)</div>
+            <div class="pill-group" id="size-conf-pills">
+              <button type="button" class="pill-btn" data-sconf="0.90">90 %</button>
+              <button type="button" class="pill-btn active" data-sconf="0.95">95 %</button>
+              <button type="button" class="pill-btn" data-sconf="0.99">99 %</button>
+            </div>
+          </div>
+
+          <div class="size-field">
+            <label class="mini-label" for="in-size-sa">Desviaciones piloto (\(s_A\) y \(s_B\))</label>
+            <div class="dual-inputs">
+              <input type="number" id="in-size-sa" class="size-num-sm" step="0.5" min="1" max="40" value="12" aria-label="Desviación piloto A">
+              <span class="unit-tag">y</span>
+              <input type="number" id="in-size-sb" class="size-num-sm" step="0.5" min="1" max="40" value="15" aria-label="Desviación piloto B">
+            </div>
+          </div>
+
+          <div class="size-field">
+            <label class="mini-label" for="in-size-e">Error máximo (\(\pm E\) puntos)</label>
+            <input type="number" id="in-size-e" class="size-num" step="0.5" min="0.5" max="20" value="3">
+          </div>
+        </div>
+
+        <div class="size-equation-box" id="size-equation-box"></div>
+
+        <div class="svg-wrap">
+          <svg id="svg-sample-size" viewBox="0 0 860 250" role="img" aria-label="Curva de margen de error según tamaño muestral por grupo"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 5: POBLACIONES REALES (40 000 EMPLEADOS)
+         ========================================== -->
+    <section id="view-pop" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Poblaciones: 20 000 Presenciales vs 20 000 Híbridos</h2>
+            <p class="card-sub">Las medias reales \(\mu_A\), \(\mu_B\) y su diferencia \(\Delta\) permanecen ocultas hasta verificar la primera muestra.</p>
+          </div>
+          <div class="pop-badges">
+            <span class="scale-pill">Escala 0 – 100</span>
+            <span class="scale-pill" id="pop-delta-badge">Δ real: 🔒 Oculta</span>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="svg-population" viewBox="0 0 860 315" role="img" aria-label="Distribuciones poblacionales de los grupos A y B"></svg>
+        </div>
+
+        <div class="legend-inline">
+          <span><i class="dot dot-a"></i> Grupo A: Presencial (\(N_A = 20\,000\))</span>
+          <span><i class="dot dot-b"></i> Grupo B: Híbrido (\(N_B = 20\,000\))</span>
+          <span><i class="dot dot-mu"></i> Medias reales \(\mu_A, \mu_B\)</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
