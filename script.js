@@ -42,7 +42,8 @@ const state = {
   sizeE: 3,
   idealN: 158,
 
-  seedCounter: 1
+  seedCounter: 1,
+  batchTimer: null
 };
 
 /* =========================================================
@@ -501,7 +502,15 @@ function updateSampleStatsStrip() {
         `<strong>Fuera (Cuenta = 0 · Error Tipo I):</strong> El intervalo <strong>[${fmt(s.lower, 2)} , ${fmt(s.upper, 2)}]</strong> no capturó la diferencia real <strong>Δ = ${fmtSigned(state.delta, 2)} pts</strong>. ${zeroInterp}`;
     }
   }
-  renderAllMath();
+  if (window.renderMathInElement) {
+    window.renderMathInElement(conclBox, {
+      delimiters: [
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  }
 }
 
 /* =========================================================
@@ -1077,6 +1086,40 @@ function renderPopulationSVG() {
    EVENTOS
    ========================================================= */
 
+function stopBatchAnimation() {
+  if (state.batchTimer !== null) {
+    clearTimeout(state.batchTimer);
+    state.batchTimer = null;
+  }
+  const b5 = document.getElementById('btn-quick-five');
+  const b20 = document.getElementById('btn-quick-twenty');
+  if (b5) b5.textContent = '+5';
+  if (b20) b20.textContent = '+20';
+}
+
+function runAnimatedBatch(totalSteps, delayMs, triggerBtn) {
+  if (state.batchTimer !== null) {
+    stopBatchAnimation();
+    return;
+  }
+  let done = 0;
+  function step() {
+    const s = drawTwoSamples();
+    state.currentSample = s;
+    verifySampleObj(s);
+    updateAllViews();
+    scrollHistoryToBottom();
+    done++;
+    if (triggerBtn) triggerBtn.textContent = `⏹ ${done}/${totalSteps}`;
+    if (done < totalSteps) {
+      state.batchTimer = setTimeout(step, delayMs);
+    } else {
+      stopBatchAnimation();
+    }
+  }
+  step();
+}
+
 function initEvents() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1090,12 +1133,14 @@ function initEvents() {
   });
 
   document.getElementById('btn-draw').addEventListener('click', () => {
+    stopBatchAnimation();
     state.selectedExpId = null;
     state.currentSample = drawTwoSamples();
     updateAllViews();
   });
 
   document.getElementById('btn-verify').addEventListener('click', () => {
+    stopBatchAnimation();
     if (state.currentSample && !state.currentSample.verified) {
       verifySampleObj(state.currentSample);
       updateAllViews();
@@ -1104,6 +1149,7 @@ function initEvents() {
   });
 
   document.getElementById('btn-quick-one').addEventListener('click', () => {
+    stopBatchAnimation();
     const sample = drawTwoSamples();
     state.currentSample = sample;
     verifySampleObj(sample);
@@ -1111,32 +1157,22 @@ function initEvents() {
     scrollHistoryToBottom();
   });
 
-  document.getElementById('btn-quick-five').addEventListener('click', () => {
-    for (let i = 0; i < 5; i++) {
-      const s = drawTwoSamples();
-      state.currentSample = s;
-      verifySampleObj(s);
-    }
-    updateAllViews();
-    scrollHistoryToBottom();
+  document.getElementById('btn-quick-five').addEventListener('click', (e) => {
+    runAnimatedBatch(5, 260, e.currentTarget);
   });
 
-  document.getElementById('btn-quick-twenty').addEventListener('click', () => {
-    for (let i = 0; i < 20; i++) {
-      const s = drawTwoSamples();
-      state.currentSample = s;
-      verifySampleObj(s);
-    }
-    updateAllViews();
-    scrollHistoryToBottom();
+  document.getElementById('btn-quick-twenty').addEventListener('click', (e) => {
+    runAnimatedBatch(20, 130, e.currentTarget);
   });
 
   document.getElementById('btn-new-pop').addEventListener('click', () => {
+    stopBatchAnimation();
     generatePopulations(false);
     updateAllViews();
   });
 
   document.getElementById('btn-clear-history').addEventListener('click', () => {
+    stopBatchAnimation();
     state.experiments = [];
     state.selectedExpId = null;
     state.currentSample = null;
@@ -1299,5 +1335,13 @@ document.addEventListener('DOMContentLoaded', () => {
   generatePopulations(true);
   initEvents();
   updateAllViews();
-  renderAllMath();
+  if (window.renderMathInElement) {
+    window.renderMathInElement(conclBox, {
+      delimiters: [
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  }
 });
